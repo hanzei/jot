@@ -119,29 +119,19 @@ two halves of the update interact and it's worth catching now.
 
 ## 3. The `overrides` block
 
-`package.json` pins transitive versions that Expo SDK 57's tree can't reach on its own:
+`package.json` may carry an `overrides` block forcing transitive packages onto a patched
+release that a dependency's own range doesn't reach yet — usually because the Expo SDK
+pins an older major. Each entry is temporary: the PR that added it names the advisory
+(`git log -p -- package.json` finds it). After upgrading, and especially after an Expo
+SDK bump, check every entry with `npm ls <package>`; if the tree resolves to a safe
+version without it, remove the entry, reinstall, and confirm `npm audit` stays clean.
+Stale overrides hold packages back invisibly.
 
-- `glob@^13.0.0` → `^14.0.7` (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c). glob 13 has no
-  fix for the second, and the `@expo/*` packages ask for `^13`. Keyed to `^13` so the
-  glob 7 copies under jest keep their callback API.
-- `zod` → `^4.6.7` (GHSA-mrhx-c7xc-m3w5, no zod 3 fix). `@expo/cli` asks for
-  `^3.25.76` but only builds plain object/enum/union schemas, which zod 4 accepts.
-- `@expo/fingerprint` → `minimatch@^11.0.10` (GHSA-g3hv-75wg-m249, no minimatch 10
-  fix). fingerprint uses only `Minimatch#match`, `.negate`, and `.pattern`.
-
-`@expo/cli` 58 no longer depends on glob or zod, so the Expo SDK 58 upgrade should retire
-the first two; check fingerprint's minimatch range then too. `uuid`, `js-yaml`, and
-`markdown-it` used to be here and were dropped once the tree resolved to patched releases
-without them. After upgrading, check whether each is still needed:
-
-```bash
-npm ls glob zod minimatch
-npm audit
-```
-
-If the tree already resolves to a safe version without the override, remove the entry and
-reinstall. Stale overrides hold packages back invisibly. When you add one, record the
-advisory in the PR description.
+When adding one, follow the rules in `update-webapp-deps` §4: prefer bumping the direct
+dependency, grep consumers for removed APIs when the override crosses a major, scope it
+by parent or version range, and record the advisory in the PR description. Expo's CLI
+and config tooling only runs at build time, so also smoke-test `npx expo config` and an
+APK build rather than relying on Jest.
 
 ## 4. Verify
 

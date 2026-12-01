@@ -125,20 +125,22 @@ i18next or react-i18next moved.
 
 ## 4. The `overrides` block
 
-`package.json` may carry an `overrides` block pinning transitive versions to close
-advisories. Today it moves `workbox-build`'s `glob` from 11 to 14: glob 11 needs minimatch
-10, which has no fix for GHSA-g3hv-75wg-m249 (the fix is minimatch 11), and
-`workbox-build@7.4.1` still asks for `glob@^11`. workbox only calls `globSync`, which
-glob 14 keeps. Drop it once a `workbox-build` release depends on glob 14 or later.
-`serialize-javascript`, `minimatch`, and `brace-expansion` used to be here and were
-dropped once every resolved copy was a patched release. An override is there because a
-*direct* dependency hadn't yet released a fix; after upgrading, check whether each is
-still doing work with `npm ls <package>`.
+`package.json` may carry an `overrides` block forcing transitive packages onto a patched
+release that a dependency's own range doesn't reach yet. Each entry is temporary: the PR
+that added it names the advisory (`git log -p -- package.json` finds it). After
+upgrading, check every entry with `npm ls <package>`; if the tree resolves to a safe
+version without it, remove the entry, re-run `npm install`, and confirm `npm audit` stays
+clean. Stale overrides are worse than no overrides — they silently hold a package back and
+hide the real dependency graph.
 
-If the resolved tree already satisfies the safe version without the override, remove that
-entry, re-run `npm install`, and confirm `npm audit` stays clean. Stale overrides are worse
-than no overrides — they silently hold a package back and hide the real dependency graph.
-When adding a new one, put the advisory or the reason in the PR description.
+When adding one:
+
+- Prefer bumping the direct dependency that pulls the package in, if a release fixes it.
+- An override that crosses a major can break the packages that consume it. Grep each
+  consumer for the APIs the new major removed before relying on tests to catch it.
+- Scope it as narrowly as it can go — nested under the parent (`"parent": {"pkg": …}`)
+  or keyed by range (`"pkg@^13": …`) — so copies on other majors are left alone.
+- Put the advisory and the compatibility reasoning in the PR description.
 
 ## 5. Node version
 
