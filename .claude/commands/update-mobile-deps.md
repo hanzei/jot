@@ -119,13 +119,23 @@ two halves of the update interact and it's worth catching now.
 
 ## 3. The `overrides` block
 
-`package.json` pins `uuid` transitively to close an advisory (`expo`'s tree still pulls
-uuid 7 otherwise). `js-yaml` and `markdown-it` used to be here too and were dropped once
-the tree resolved to patched releases without them.
-After upgrading, check whether each is still needed:
+`package.json` pins transitive versions that Expo SDK 57's tree can't reach on its own:
+
+- `glob@^13.0.0` → `^14.0.7` (GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c). glob 13 has no
+  fix for the second, and the `@expo/*` packages ask for `^13`. Keyed to `^13` so the
+  glob 7 copies under jest keep their callback API.
+- `zod` → `^4.6.7` (GHSA-mrhx-c7xc-m3w5, no zod 3 fix). `@expo/cli` asks for
+  `^3.25.76` but only builds plain object/enum/union schemas, which zod 4 accepts.
+- `@expo/fingerprint` → `minimatch@^11.0.10` (GHSA-g3hv-75wg-m249, no minimatch 10
+  fix). fingerprint uses only `Minimatch#match`, `.negate`, and `.pattern`.
+
+`@expo/cli` 58 no longer depends on glob or zod, so the Expo SDK 58 upgrade should retire
+the first two; check fingerprint's minimatch range then too. `uuid`, `js-yaml`, and
+`markdown-it` used to be here and were dropped once the tree resolved to patched releases
+without them. After upgrading, check whether each is still needed:
 
 ```bash
-npm ls uuid
+npm ls glob zod minimatch
 npm audit
 ```
 

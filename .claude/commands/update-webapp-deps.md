@@ -126,10 +126,14 @@ i18next or react-i18next moved.
 ## 4. The `overrides` block
 
 `package.json` may carry an `overrides` block pinning transitive versions to close
-advisories. None is needed today — the last three (`serialize-javascript`, `minimatch`,
-`brace-expansion`) were dropped once every resolved copy was a patched release. When one
-exists, it is there because a *direct* dependency hadn't yet released a fix; after
-upgrading, check whether each is still doing work with `npm ls <package>`.
+advisories. Today it moves `workbox-build`'s `glob` from 11 to 14: glob 11 needs minimatch
+10, which has no fix for GHSA-g3hv-75wg-m249 (the fix is minimatch 11), and
+`workbox-build@7.4.1` still asks for `glob@^11`. workbox only calls `globSync`, which
+glob 14 keeps. Drop it once a `workbox-build` release depends on glob 14 or later.
+`serialize-javascript`, `minimatch`, and `brace-expansion` used to be here and were
+dropped once every resolved copy was a patched release. An override is there because a
+*direct* dependency hadn't yet released a fix; after upgrading, check whether each is
+still doing work with `npm ls <package>`.
 
 If the resolved tree already satisfies the safe version without the override, remove that
 entry, re-run `npm install`, and confirm `npm audit` stays clean. Stale overrides are worse

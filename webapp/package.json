@@ -35,8 +35,8 @@
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@typescript-eslint/eslint-plugin": "^8.72.0",
-    "@typescript-eslint/parser": "^8.72.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^5.0.5",
     "esbuild": "^0.28.2",
@@ -71,5 +71,10 @@
     "test:e2e:ui": "playwright test --ui",
     "check-translations": "node scripts/check-translations.js"
   },
-  "proxy": "http://localhost:8080"
+  "proxy": "http://localhost:8080",
+  "overrides": {
+    "workbox-build": {
+      "glob": "^14.0.7"
+    }
+  }
 }
