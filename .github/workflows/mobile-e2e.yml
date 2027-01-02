@@ -122,7 +122,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
           cache: "npm"
@@ -197,7 +197,7 @@ jobs:
           # prebuild should set it, but set it explicitly to guard against absence.
           set_prop expo.inlineModules.watchedDirectories "[]"
 
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
 
       - name: Build standalone x86_64 APK
         # -P reactNativeArchitectures is the RN Gradle plugin's documented
@@ -249,7 +249,7 @@ jobs:
       # run.sh starts the mock IdP (webapp/e2e/fixtures/mock-idp.ts) for the SSO
       # flows. Node runs it directly through built-in type stripping, which
       # needs Node 22.18+; no npm install, it imports only node: built-ins.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: .nvmrc
 
